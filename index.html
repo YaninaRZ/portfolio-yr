@@ -722,7 +722,7 @@ Couleurs disponibles : g1 (vert), g2 (rose), g3 (bleu). --></div>
       const r = await fetch('https://formsubmit.co/ajax/yaninarazvetskaya@gmail.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ Nom: v('nom'), Poste: v('poste') || '—', Avis: v('avis'), Langue: lang, _subject: RV[lang].subj, _template: 'table', _captcha: 'false' })
+        body: JSON.stringify({ Nom: v('nom'), Poste: v('poste') || '—', Avis: v('avis'), Langue: lang, _subject: RV[lang].subj })
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok || String(data.success) !== 'true') throw new Error(data.message || r.status);
