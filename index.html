@@ -415,6 +415,41 @@
     .bcol{width:100%}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ===== En-tête et hero : petits écrans ===== */
+  .burger,.mnav{display:none}
+  @media (max-width:600px){
+    header .btn-contact{display:none}
+    .langs{margin-right:8px}
+    .logo b{font-size:28px}
+    .logo small{font-size:6px;letter-spacing:1.4px}
+    .burger{display:flex;flex-direction:column;justify-content:center;gap:5px;width:42px;height:38px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12)}
+    .burger span{display:block;height:2px;border-radius:2px;background:#fff;transition:transform .25s,opacity .2s}
+    header.solid .burger,header.open .burger{border-color:var(--line);background:#f2f3f5}
+    header.solid .burger span,header.open .burger span{background:#1d2129}
+    header.open .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    header.open .burger span:nth-child(2){opacity:0}
+    header.open .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+    header.open{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+    header.open .logo{color:var(--blue)}
+    header.open .langs{background:#f2f3f5;border-color:var(--line)}
+    header.open .langs button{color:#4e5969}
+    header.open .langs button.on{background:var(--blue);color:#fff}
+    .mnav{position:absolute;left:12px;right:12px;top:76px;flex-direction:column;padding:8px;border-radius:16px;background:#fff;box-shadow:0 18px 40px rgba(20,30,80,.18)}
+    header.open .mnav{display:flex}
+    .mnav a{display:block;padding:14px 16px;border-radius:10px;font-size:17px;color:#1d2129}
+    .mnav a.on{color:var(--blue);font-weight:600}
+    .mnav a:active{background:#f2f3f5}
+    .mnav a.mcontact{margin-top:6px;text-align:center;background:var(--blue);color:#fff;font-weight:600}
+    /* hero : bloc titre + bouton centrés ensemble */
+    .hero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:72px 0 96px;min-height:560px}
+    .banner,.cta{position:relative;left:auto;top:auto;bottom:auto;transform:none}
+    .banner{width:calc(100% - 40px);max-width:none;padding:40px 16px}
+    .banner h1{font-size:clamp(30px,10vw,46px)}
+    .banner p{white-space:nowrap;font-size:clamp(9px,2.9vw,11px);letter-spacing:1.2px;margin-top:16px}
+    .banner p::before,.banner p::after{display:none}
+    .cta:hover{transform:translateY(-3px)}
+  }
 </style>
 </head>
 <body class="">
@@ -428,8 +463,10 @@
     <div class="hd-right">
       <div class="langs" role="group" aria-label="Langue"><button data-lang="fr" class="on">FR</button><button data-lang="ru">RU</button><button data-lang="en">EN</button></div>
       <a class="btn-contact" href="mailto:yaninarazvetskaya@gmail.com">Me contacter</a>
+      <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
     </div>
   </div>
+  <nav class="mnav" id="mnav" aria-label="Menu mobile"></nav>
 </header>
 
 <!-- Hero -->
@@ -755,6 +792,24 @@ Couleurs disponibles : g1 (vert), g2 (rose), g3 (bleu). --></div>
       const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       box.innerHTML = list.map((a, i) => '<figure class="read"><div class="im g' + (i % 3 + 1) + '"><span class="q">“</span><span class="who">' + esc(a.poste || '') + '</span></div><h4>' + esc(a.nom) + '</h4><p>' + esc(a.texte) + '</p></figure>').join('');
     } catch (e) {}
+  })();
+
+  // Menu mobile
+  (() => {
+    const hdr = document.getElementById('hd'), bt = document.getElementById('burger'), mn = document.getElementById('mnav');
+    if (!bt) return;
+    const close = () => { hdr.classList.remove('open'); bt.setAttribute('aria-expanded','false'); };
+    bt.addEventListener('click', () => {
+      if (hdr.classList.contains('open')) return close();
+      const links = [...document.querySelectorAll('nav.main a')].map(a => '<a href="' + a.getAttribute('href') + '"' + (a.classList.contains('on') ? ' class="on"' : '') + '>' + a.textContent + '</a>');
+      const c = document.querySelector('.hd-right .btn-contact');
+      if (c) links.push('<a class="mcontact" href="' + c.getAttribute('href') + '">' + c.textContent + '</a>');
+      mn.innerHTML = links.join('');
+      hdr.classList.add('open'); bt.setAttribute('aria-expanded','true');
+    });
+    mn.addEventListener('click', e => { if (e.target.closest('a')) close(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    addEventListener('resize', () => { if (innerWidth > 600) close(); });
   })();
 </script>
 
